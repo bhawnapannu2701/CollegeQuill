@@ -1,0 +1,31 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Global resets & typography tweaks */
+html, body, #root {
+  height: 100%;
+}
+
+body {
+  @apply antialiased;
+  font-family: theme("fontFamily.sans");
+  background-color: theme("colors.white");
+}
+
+.dark body {
+  background-color: #0B0F14;
+}
+
+/* Typography */
+h1, h2, h3, h4 {
+  @apply font-display;
+}
+
+/* Utility helpers */
+.line-clamp-2 {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}

@@ -1,0 +1,61 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ===== Theme ===== */
+:root {
+  --brand:#6b5cff;
+  --brand2:#8b5cf6;
+}
+
+@layer base {
+  * { @apply antialiased; }
+  body { 
+    font-family: "Poppins", system-ui, sans-serif; 
+    @apply text-gray-800 bg-gradient-to-br from-sky-50 via-white to-fuchsia-50; 
+  }
+}
+
+/* ===== Design tokens ===== */
+@layer components {
+  .container-page { @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8; }
+  .glass { @apply bg-white/80 backdrop-blur border border-white shadow-[0_10px_30px_-12px_rgba(31,38,135,0.20)]; }
+  .card { @apply glass rounded-3xl p-5 hover:shadow-xl transition; }
+
+  .btn { @apply inline-flex items-center justify-center rounded-2xl px-4 py-2 font-medium transition; }
+  .btn-primary { @apply btn text-white; background: linear-gradient(135deg, var(--brand), var(--brand2)); }
+  .btn-primary:hover { filter: brightness(1.05); }
+  .btn-outline { @apply btn border border-gray-300 hover:bg-gray-50; }
+
+  .pill { @apply inline-flex items-center rounded-full px-3 py-1 text-xs font-medium bg-gray-100; }
+
+  /* ✅ fixed input: no invalid arbitrary classes */
+  .input { 
+    @apply w-full rounded-xl border border-gray-300 bg-white px-3 py-2;
+    @apply focus:outline-none focus:ring-2 focus:ring-purple-500/40;
+  }
+
+  .prose-note { @apply whitespace-pre-wrap leading-relaxed; }
+}
+
+/* ===== Fancy effects ===== */
+@keyframes float {
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+  100% { transform: translateY(0px); }
+}
+.float { animation: float 5s ease-in-out infinite; }
+
+.tilt:hover { 
+  transform: perspective(800px) rotateX(var(--rx,0)) rotateY(var(--ry,0)) scale(1.01); 
+  transition: transform .12s ease; 
+}
+
+.dark body { @apply bg-slate-950 text-gray-100; }
+
+/* Dark mode overrides */
+.dark .glass { @apply bg-white/5 border-white/10; }
+.dark .card { @apply bg-white/5 border-white/10; }
+.dark .btn-outline { @apply border-white/20 hover:bg-white/10; }
+.dark .pill { @apply bg-white/10; }
+.dark .input { @apply bg-white/10 border-white/10 text-gray-100; }

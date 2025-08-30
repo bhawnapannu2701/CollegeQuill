@@ -1,0 +1,29 @@
+/* Extra theme overrides (light/dark + contrast) */
+
+:root {
+  --primary: #635BFF;
+  --accent-coral: #FF6B6B;
+  --accent-mint: #46F0B0;
+}
+
+body[data-contrast="high"] {
+  --primary: #0000ff;
+  --accent-coral: #ff0000;
+  --accent-mint: #00ff00;
+}
+
+/* Dark theme tweaks */
+.dark {
+  color-scheme: dark;
+}
+
+.dark a {
+  color: #a5b4fc;
+}
+
+.dark input,
+.dark textarea,
+.dark select {
+  background-color: #111827;
+  color: #f9fafb;
+}
