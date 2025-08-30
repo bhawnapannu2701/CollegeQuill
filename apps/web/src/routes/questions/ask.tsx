@@ -1,39 +1,47 @@
 import { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { api } from "@/lib/api";
+import { burstConfetti } from "@/lib/effects";
+import { useAchievements } from "@/providers/Achievements";
 
 export default function AskQuestion() {
   const nav = useNavigate();
+  const { award } = useAchievements();
+
   const [title, setTitle] = useState("");
   const [subject, setSubject] = useState("");
   const [semester, setSemester] = useState<number | "">("");
   const [tags, setTags] = useState("");
   const [body, setBody] = useState("");
+
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
-  const onSubmit = async (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErr(null);
-    if (!title.trim() || !body.trim() || !subject.trim() || !semester) {
-      setErr("Please fill Title, Body, Subject, Semester.");
+    if (!title.trim() || !subject.trim() || !semester || !body.trim()) {
+      setErr("Please fill Title, Subject, Semester and Body.");
       return;
     }
     setBusy(true);
     try {
+      const payload = {
+        title: title.trim(),
+        subject: subject.trim(),
+        semester: Number(semester),
+        body: body.trim(),
+        tags: tags.split(",").map(t => t.trim()).filter(Boolean),
+      };
       const created = await api<any>("/questions", {
         method: "POST",
-        body: JSON.stringify({
-          title: title.trim(),
-          body: body.trim(),
-          subject: subject.trim(),
-          semester: Number(semester),
-          tags: tags.split(",").map(t=>t.trim()).filter(Boolean)
-        }),
+        body: JSON.stringify(payload),
       });
-      nav(`/questions/${created._id}`);
+      burstConfetti();
+      award("first-question", "First Question Asked!", 40);
+      if (created?._id) nav(`/questions/${created._id}`); else nav("/questions");
     } catch (e: any) {
-      setErr(e?.message || "Failed to create question");
+      setErr(e?.message || "Failed to ask question");
     } finally {
       setBusy(false);
     }
@@ -42,28 +50,45 @@ export default function AskQuestion() {
   return (
     <div className="max-w-3xl mx-auto">
       <div className="flex items-center justify-between mb-4">
-        <h1 className="text-3xl font-display font-bold">Ask a question</h1>
-        <Link to="/questions" className="text-primary hover:underline">← Back</Link>
+        <h1 className="text-3xl font-bold">Ask a Question</h1>
+        <Link to="/questions" className="btn-outline">← Back</Link>
       </div>
 
-      <form onSubmit={onSubmit} className="space-y-4">
+      <form onSubmit={submit} className="space-y-4 card">
         <div>
           <label className="block text-sm mb-1">Title *</label>
-          <input className="w-full border rounded px-3 py-2" value={title} onChange={e=>setTitle(e.target.value)} maxLength={200} required />
+          <input value={title} onChange={e=>setTitle(e.target.value)} className="input" required maxLength={160} />
         </div>
+
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <input className="border rounded px-3 py-2" placeholder="Subject *" value={subject} onChange={e=>setSubject(e.target.value)} required />
-          <input type="number" min={1} max={12} className="border rounded px-3 py-2" placeholder="Semester *" value={semester} onChange={e=>setSemester(e.target.value ? Number(e.target.value) : "")} required />
-          <input className="border rounded px-3 py-2" placeholder="Tags (comma)" value={tags} onChange={e=>setTags(e.target.value)} />
+          <div>
+            <label className="block text-sm mb-1">Subject *</label>
+            <input value={subject} onChange={e=>setSubject(e.target.value)} className="input" required maxLength={40} />
+          </div>
+          <div>
+            <label className="block text-sm mb-1">Semester *</label>
+            <input type="number" min={1} max={12} value={semester}
+                   onChange={e=>setSemester(e.target.value ? Number(e.target.value) : "")}
+                   className="input" required />
+          </div>
+          <div>
+            <label className="block text-sm mb-1">Tags (comma)</label>
+            <input value={tags} onChange={e=>setTags(e.target.value)} className="input" />
+          </div>
         </div>
+
         <div>
           <label className="block text-sm mb-1">Body *</label>
-          <textarea className="w-full border rounded px-3 py-2 min-h-[200px]" value={body} onChange={e=>setBody(e.target.value)} required />
+          <textarea value={body} onChange={e=>setBody(e.target.value)} className="input min-h-[160px]" required />
+          <div className="text-xs text-gray-500 mt-1">{body.length}/20000</div>
         </div>
-        <button type="submit" disabled={busy} className="px-5 py-2 rounded-lg bg-primary text-white hover:bg-primary/90 disabled:opacity-60">
-          {busy ? "Posting…" : "Post question"}
-        </button>
-        {err && <div className="text-sm text-red-600 mt-2">{err}</div>}
+
+        <div className="flex items-center gap-3">
+          <button type="submit" className="btn-primary" disabled={busy}>
+            {busy ? "Posting…" : "Ask Question"}
+          </button>
+          {err && <span className="text-red-600 text-sm">{err}</span>}
+        </div>
       </form>
     </div>
   );
